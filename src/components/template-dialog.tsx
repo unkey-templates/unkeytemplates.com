@@ -105,39 +105,30 @@ function DeployInstructions({ template }: { template: Template }) {
   }
 
   if (database) {
-    steps.push(
-      {
-        title: 'Connect Postgres',
-        body: (
+    steps.push({
+      title: 'Connect Postgres',
+      body: (
+        <>
           <p>
             On the project&apos;s Databases page, connect a PlanetScale Postgres database to the
             app. Under Advanced options, set the read-write URL to <Code>DATABASE_URL</Code> and the
             unpooled URL to <Code>DATABASE_UNPOOLED_URL</Code>.
           </p>
-        ),
-      },
-      {
-        title: 'Create the tables',
-        body: (
-          <>
-            <p>
-              Create an admin role in PlanetScale and copy its direct connection string. In a clone
-              of your fork, set <Code>DATABASE_URL</Code> to that string
-              {database.alsoNeeds ? (
-                <>
-                  {' '}
-                  and <Code>{database.alsoNeeds}</Code> to the value you chose above
-                </>
-              ) : null}
-              , then run:
-            </p>
-            <pre className="overflow-x-auto border bg-gray-8 px-3 py-2.5 font-mono text-[0.8125rem] leading-normal text-gray-90">
-              <code>{database.migrateCommand}</code>
-            </pre>
-          </>
-        ),
-      },
-    );
+          <p>
+            The tables are defined by the migrations in the repository. See the{' '}
+            <a
+              href={`${template.repoUrl}#readme`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={inlineLink}
+            >
+              template README
+            </a>
+            .
+          </p>
+        </>
+      ),
+    });
   }
 
   if (keyAuth) {

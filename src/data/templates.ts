@@ -14,12 +14,8 @@ interface EnvironmentVariable {
 export interface TemplateSetup {
   /** Set by hand in the app's environment variables. */
   variables: EnvironmentVariable[];
-  database?: {
-    /** Creates the tables. */
-    migrateCommand: string;
-    /** An app variable the command needs besides DATABASE_URL. */
-    alsoNeeds?: string;
-  };
+  /** Connects a Postgres database from the project's Databases page. */
+  database?: boolean;
   /** The Key Auth policy that goes on the Unkey gateway. */
   keyAuth?: {
     /** Completes "Add a Key Auth policy for ...". */
@@ -79,7 +75,7 @@ const definitions: TemplateDefinition[] = [
         { name: 'BETTER_AUTH_SECRET', value: 'a random string of at least 32 characters' },
         { name: 'BETTER_AUTH_URL', value: "your app's public URL, including https://" },
       ],
-      database: { migrateCommand: 'npm run db:migrate' },
+      database: true,
     },
     screenshotAlt: 'Boards, a project and issue tracker for teams',
   },
@@ -98,7 +94,7 @@ const definitions: TemplateDefinition[] = [
     hasApiDocs: true,
     setup: {
       variables: [{ name: 'SESSION_SECRET', value: 'a random string of at least 32 characters' }],
-      database: { migrateCommand: 'bun run db:migrate' },
+      database: true,
       keyAuth: { routes: '/v1/', permissions: ['links.read', 'links.write'] },
     },
     guideUrl: 'https://www.unkey.com/docs/compute/guides/hyper',
@@ -122,7 +118,7 @@ const definitions: TemplateDefinition[] = [
         { name: 'ALLOWED_HOSTS', value: "your app's domain" },
         { name: 'CSRF_TRUSTED_ORIGINS', value: "your app's public URL, including https://" },
       ],
-      database: { migrateCommand: 'uv run python manage.py migrate' },
+      database: true,
       keyAuth: {
         routes: 'POST, PATCH, and DELETE requests under /v1/',
         permissions: ['status.write'],
@@ -139,7 +135,7 @@ const definitions: TemplateDefinition[] = [
     categoryLabel: 'Web App & API',
     categories: ['Web Apps', 'REST APIs'],
     runtimes: ['Dockerfile'],
-    stack: ['Go', 'libwebp', 'OpenAPI', 'Dockerfile'],
+    stack: ['Go', 'OpenAPI', 'Dockerfile'],
     database: 'None needed',
     hasApiDocs: true,
     setup: {
@@ -163,7 +159,7 @@ const definitions: TemplateDefinition[] = [
     hasApiDocs: true,
     setup: {
       variables: [],
-      database: { migrateCommand: 'npm run db:migrate' },
+      database: true,
       keyAuth: { routes: '/v1/', permissions: ['links.read', 'links.write'] },
     },
     screenshotAlt: 'Short Links & Click Analytics API',
@@ -182,7 +178,7 @@ const definitions: TemplateDefinition[] = [
     hasApiDocs: true,
     setup: {
       variables: [],
-      database: { migrateCommand: 'npm run db:migrate' },
+      database: true,
       keyAuth: { routes: '/v1/', permissions: ['tasks.read', 'tasks.write'] },
     },
     screenshotAlt: 'Projects & Tasks API',
@@ -201,10 +197,7 @@ const definitions: TemplateDefinition[] = [
     hasApiDocs: true,
     setup: {
       variables: [{ name: 'JWT_SECRET', value: 'a random string of at least 32 characters' }],
-      database: {
-        migrateCommand: 'uv run alembic upgrade head',
-        alsoNeeds: 'JWT_SECRET',
-      },
+      database: true,
     },
     screenshotAlt: 'Bookmarks & Collections API',
   },
