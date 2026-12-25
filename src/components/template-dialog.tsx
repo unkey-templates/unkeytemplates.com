@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 
@@ -44,67 +44,117 @@ function Step({ number, title, children }: { number: number; title: string; chil
   );
 }
 
+function CodeList({ items }: { items: string[] }) {
+  return items.map((item, index) => (
+    <Fragment key={item}>
+      {index > 0 ? ' and ' : null}
+      <Code>{item}</Code>
+    </Fragment>
+  ));
+}
+
 function DeployInstructions({ template }: { template: Template }) {
-  const { variables, migrateCommand } = template.setup;
+  const { variables, database, keyAuth, dockerfilePath } = template.setup;
   const steps: { title: string; body: ReactNode }[] = [
     {
       title: 'Fork the repo',
       body: (
         <p>
           <a href={template.forkUrl} target="_blank" rel="noopener noreferrer" className={inlineLink}>
-            Fork unkey-templates/{template.slug}
+            Fork unkey-templates/{template.slug} on GitHub
           </a>{' '}
-          to your own GitHub account or organization.
+          to your own account or organization.
         </p>
       ),
     },
     {
-      title: 'Connect it in app.unkey.com',
+      title: 'Create a project on Unkey',
       body: (
-        <p>
-          In the{' '}
-          <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer" className={inlineLink}>
-            dashboard
-          </a>
-          , create a project from a GitHub repository and pick your fork. {template.buildSetting}
-        </p>
+        <>
+          <p>
+            In the{' '}
+            <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer" className={inlineLink}>
+              Unkey dashboard
+            </a>
+            , create a project from a GitHub repository and pick your fork. Your workspace needs a
+            Compute plan.
+          </p>
+          {dockerfilePath ? (
+            <p>
+              Under App settings, Build, set the Dockerfile path to <Code>{dockerfilePath}</Code>.
+            </p>
+          ) : null}
+        </>
       ),
     },
   ];
 
-  if (migrateCommand || variables.length > 0) {
+  if (variables.length > 0) {
     steps.push({
-      title: migrateCommand ? 'Set up the database and variables' : 'Set the variables',
+      title: 'Add environment variables',
       body: (
-        <>
-          {migrateCommand ? (
+        <ul className="flex flex-col gap-2">
+          {variables.map((variable) => (
+            <li key={variable.name}>
+              <Code>{variable.name}</Code>: {variable.value}
+            </li>
+          ))}
+        </ul>
+      ),
+    });
+  }
+
+  if (database) {
+    steps.push(
+      {
+        title: 'Connect Postgres',
+        body: (
+          <p>
+            On the project&apos;s Databases page, connect a PlanetScale Postgres database to the
+            app. Under Advanced options, set the read-write URL to <Code>DATABASE_URL</Code> and the
+            unpooled URL to <Code>DATABASE_UNPOOLED_URL</Code>.
+          </p>
+        ),
+      },
+      {
+        title: 'Create the tables',
+        body: (
+          <>
+            <p>
+              Create an admin role in PlanetScale and copy its direct connection string. In a clone
+              of your fork, set <Code>DATABASE_URL</Code> to that string
+              {database.alsoNeeds ? (
+                <>
+                  {' '}
+                  and <Code>{database.alsoNeeds}</Code> to the value you chose above
+                </>
+              ) : null}
+              , then run:
+            </p>
+            <pre className="overflow-x-auto border bg-gray-8 px-3 py-2.5 font-mono text-[0.8125rem] leading-normal text-gray-90">
+              <code>{database.migrateCommand}</code>
+            </pre>
+          </>
+        ),
+      },
+    );
+  }
+
+  if (keyAuth) {
+    steps.push({
+      title: 'Protect the API with Unkey keys',
+      body: (
+        <p>
+          Create a keyspace, then add a Key Auth policy to the app&apos;s gateway for{' '}
+          {keyAuth.routes}.
+          {keyAuth.permissions.length > 0 ? (
             <>
-              <p>
-                On the project&apos;s Databases page, connect a Postgres database. Map the
-                read-write URL to <Code>DATABASE_URL</Code> and the unpooled URL to{' '}
-                <Code>DATABASE_UNPOOLED_URL</Code>.
-              </p>
-              <div>
-                <p>Apply the schema from your machine with a database role that can change it:</p>
-                <pre className="mt-2 overflow-x-auto border bg-gray-8 px-3 py-2.5 font-mono text-[0.8125rem] leading-normal text-gray-90">
-                  <code>{migrateCommand}</code>
-                </pre>
-              </div>
+              {' '}
+              Give your API keys the <CodeList items={keyAuth.permissions} />{' '}
+              {keyAuth.permissions.length === 1 ? 'permission' : 'permissions'}.
             </>
           ) : null}
-          {variables.length > 0 ? (
-            <div>
-              <p>Set these environment variables:</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {variables.map((variable) => (
-                  <li key={variable}>
-                    <Code>{variable}</Code>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </>
+        </p>
       ),
     });
   }
@@ -113,8 +163,9 @@ function DeployInstructions({ template }: { template: Template }) {
     title: 'Deploy',
     body: (
       <p>
-        On the Deployments page, create a production deployment. After that, a push to your main
-        branch ships to production and other branches get previews.
+        Set the health check path to <Code>/healthz</Code> in App settings, then create a production
+        deployment. After that, every push to your main branch ships to production and other branches
+        get previews.
       </p>
     ),
   });
@@ -161,7 +212,7 @@ export function TemplateDialog({ template, view, onClose }: TemplateDialogProps)
               id="template-dialog-title"
               className="text-base leading-snug font-medium tracking-tight"
             >
-              {view === 'deploy' ? `Deploy ${template.name}` : template.name}
+              {view === 'deploy' ? `How to deploy ${template.name}` : template.name}
             </h2>
             <button
               type="button"
@@ -175,15 +226,16 @@ export function TemplateDialog({ template, view, onClose }: TemplateDialogProps)
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {view === 'preview' ? (
-              <Image
-                src={template.screenshot.src}
-                alt={template.screenshot.alt}
-                width={template.screenshot.width}
-                height={template.screenshot.height}
-                quality={90}
-                sizes="(min-width: 1216px) 72rem, 100vw"
-                className="h-auto w-full"
-              />
+              <div className="relative aspect-[16/10] w-full bg-gray-8">
+                <Image
+                  src={template.screenshotSrc}
+                  alt={template.screenshotAlt}
+                  fill
+                  quality={90}
+                  sizes="(min-width: 1216px) 72rem, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
             ) : (
               <DeployInstructions template={template} />
             )}
@@ -191,28 +243,32 @@ export function TemplateDialog({ template, view, onClose }: TemplateDialogProps)
 
           <div className="flex flex-wrap items-center gap-2 border-t px-5 py-4 md:px-8">
             {view === 'preview' ? (
-              <>
-                <LinkButton href={template.demoUrl} size="small">
-                  Live demo
-                </LinkButton>
-                <LinkButton href={template.repoUrl} size="small" variant="secondary">
-                  GitHub
-                </LinkButton>
-              </>
+              <LinkButton href={template.demoUrl} size="small">
+                Live demo
+              </LinkButton>
             ) : (
-              <>
-                <LinkButton href={template.forkUrl} size="small">
-                  Fork the repo
-                </LinkButton>
-                <LinkButton
-                  href={template.guideUrl ?? `${template.repoUrl}#readme`}
-                  size="small"
-                  variant="secondary"
-                >
-                  {template.guideUrl ? 'Read the guide' : 'Full README'}
-                </LinkButton>
-              </>
+              <LinkButton href={template.forkUrl} size="small">
+                Fork on GitHub
+              </LinkButton>
             )}
+            {view === 'preview' ? (
+              <LinkButton href={template.repoUrl} size="small" variant="secondary">
+                GitHub
+              </LinkButton>
+            ) : (
+              <LinkButton
+                href={template.guideUrl ?? `${template.repoUrl}#readme`}
+                size="small"
+                variant="secondary"
+              >
+                {template.guideUrl ? 'Read the guide' : 'Read the README'}
+              </LinkButton>
+            )}
+            {template.apiDocsUrl ? (
+              <LinkButton href={template.apiDocsUrl} size="small" variant="secondary">
+                API docs
+              </LinkButton>
+            ) : null}
           </div>
         </div>
       ) : null}

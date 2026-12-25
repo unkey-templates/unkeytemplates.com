@@ -11,8 +11,8 @@ export default function Page() {
           Run It on <mark>Unkey.</mark>
         </h1>
         <p className="max-w-[33rem] text-base leading-relaxed tracking-[-0.01em] text-gray-60 md:text-lg lg:max-w-[29rem]">
-          Seven open source apps and APIs built for Unkey Compute. Each one does a real job, has a
-          live demo, and is ready to fork, change, and ship.
+          Seven open source apps and APIs that run on Unkey, the compute platform. Try the live
+          demo, read the code, then fork it and deploy your own.
         </p>
       </section>
 

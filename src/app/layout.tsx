@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const title = 'Templates | Unkey';
 const description =
-  'Open source apps and APIs you can fork and run on Unkey Compute. Next.js, Hyper, Django, Hono, Express, FastAPI, and a custom Dockerfile, each with a live demo.';
+  'Open source apps and APIs you can fork and run on Unkey. Next.js, Hyper, Django, Hono, Express, FastAPI, and a custom Dockerfile, each with a live demo.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

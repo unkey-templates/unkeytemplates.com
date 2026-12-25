@@ -8,12 +8,12 @@ const steps = [
     body: 'Every template is MIT licensed and lives in its own GitHub repository. Your fork is yours to change.',
   },
   {
-    title: 'Connect it in app.unkey.com',
-    body: 'Create a project, pick your fork, and add the environment variables listed in the README.',
+    title: 'Connect it to Unkey',
+    body: 'In the dashboard, create a project from your fork, then add its environment variables. Apps that store data also need a Postgres database, which you can connect in the same place.',
   },
   {
-    title: 'Ship',
-    body: 'Builds run automatically on every push. For apps that store data, Unkey has managed Postgres and MySQL by PlanetScale in the same dashboard.',
+    title: 'Deploy',
+    body: 'Create a production deployment. After that, every push to your main branch ships to production and other branches get previews.',
   },
 ];
 
@@ -25,7 +25,7 @@ export function DeploySteps() {
           id="deploy-heading"
           className="font-display text-[1.75rem] leading-[1.125] md:text-[2.5rem]"
         >
-          Deploy any template in 3 steps
+          From fork to production
         </h2>
         <div className="flex gap-3">
           <LinkButton href={DASHBOARD_URL}>Open dashboard</LinkButton>

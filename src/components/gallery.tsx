@@ -27,6 +27,7 @@ const searchIndex = new Map(
       template.categoryLabel,
       ...template.runtimes,
       ...template.stack,
+      template.database,
     ]
       .join(' ')
       .toLowerCase(),
@@ -126,22 +127,17 @@ export function Gallery() {
       </p>
 
       {results.length > 0 ? (
-        <ul className="mt-6 grid border-t border-l lg:grid-cols-2">
-          {results.map((template, index) => {
-            // An odd count leads with one full-width card, so the grid never ends on a gap.
-            const wide = index === 0 && results.length % 2 === 1;
-            return (
-              <li key={template.slug} id={template.slug} className={cn(wide && 'lg:col-span-2')}>
-                <TemplateCard
-                  template={template}
-                  wide={wide}
-                  priority={index === 0}
-                  onPreview={() => setDialog({ template, view: 'preview' })}
-                  onDeploy={() => setDialog({ template, view: 'deploy' })}
-                />
-              </li>
-            );
-          })}
+        <ul className="mt-6 grid gap-5 lg:grid-cols-2 lg:gap-6">
+          {results.map((template, index) => (
+            <li key={template.slug} id={template.slug}>
+              <TemplateCard
+                template={template}
+                priority={index === 0}
+                onPreview={() => setDialog({ template, view: 'preview' })}
+                onDeploy={() => setDialog({ template, view: 'deploy' })}
+              />
+            </li>
+          ))}
         </ul>
       ) : (
         <div className="mt-6 flex flex-col items-start gap-5 border p-6 md:p-10">

@@ -4,142 +4,90 @@ import { ArrowUpRight, Maximize2 } from 'lucide-react';
 import type { Template } from '@/data/templates';
 import { cn } from '@/lib/utils';
 
-import { LinkButton } from './link-button';
+import { LinkButton, buttonStyles } from './link-button';
 
 interface TemplateCardProps {
   template: Template;
-  wide: boolean;
   priority: boolean;
   onPreview: () => void;
   onDeploy: () => void;
 }
 
-const textLink =
-  'inline-flex h-10 items-center text-sm leading-none font-medium tracking-tight text-gray-60 transition-colors duration-200 hover:text-foreground';
-
-export function TemplateCard({ template, wide, priority, onPreview, onDeploy }: TemplateCardProps) {
-  const { name, screenshot } = template;
+export function TemplateCard({ template, priority, onPreview, onDeploy }: TemplateCardProps) {
+  const { name } = template;
 
   return (
-    <article className={cn('flex h-full flex-col border-r border-b', wide && 'lg:flex-row')}>
+    <article className="flex h-full flex-col border">
       <button
         type="button"
         onClick={onPreview}
         aria-label={`Enlarge screenshot of ${name}`}
-        className={cn(
-          'group relative block w-full shrink-0 overflow-hidden border-b bg-gray-8 px-5 pt-5 focus-visible:outline-offset-[-2px] md:px-8 md:pt-8',
-          wide && 'lg:flex lg:w-[58%] lg:items-center lg:border-r lg:border-b-0 lg:p-10',
-        )}
+        className="group relative block aspect-[16/10] w-full shrink-0 overflow-hidden border-b bg-gray-8 focus-visible:outline-offset-[-2px]"
       >
-        <span className="relative block aspect-[16/10] w-full overflow-hidden">
-          <Image
-            src={screenshot.src}
-            alt={screenshot.alt}
-            fill
-            quality={90}
-            priority={priority}
-            sizes={
-              wide ? '(min-width: 1024px) 55vw, 100vw' : '(min-width: 1024px) 46vw, 100vw'
-            }
-            className="object-cover object-top"
-          />
-        </span>
+        <Image
+          src={template.screenshotSrc}
+          alt={template.screenshotAlt}
+          fill
+          quality={90}
+          priority={priority}
+          sizes="(min-width: 1024px) 48vw, 100vw"
+          className="object-cover object-top"
+        />
         <span
-          className="absolute right-0 bottom-0 flex size-10 items-center justify-center bg-background text-gray-60 transition-colors duration-200 group-hover:bg-foreground group-hover:text-background"
+          className="absolute right-3 bottom-3 flex size-9 items-center justify-center border bg-background text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
           aria-hidden
         >
           <Maximize2 className="size-4" />
         </span>
       </button>
 
-      <div className={cn('flex flex-1 flex-col p-5 md:p-8', wide && 'lg:p-10')}>
-        <div className="flex items-center justify-between gap-4 text-xs leading-none font-medium tracking-tight">
-          <span className="text-gray-60 uppercase">{template.categoryLabel}</span>
-          <span className="text-gray-60">{template.framework}</span>
+      <div className="flex flex-1 flex-col p-5 md:p-8">
+        <div className="flex items-center justify-between gap-4 text-xs leading-none font-medium tracking-tight text-gray-60">
+          <span>{template.categoryLabel}</span>
+          <span>{template.framework}</span>
         </div>
 
         <h2 className="mt-4 text-xl leading-snug tracking-tight text-pretty lg:text-2xl">{name}</h2>
-        <a
-          href={template.demoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group mt-1.5 inline-flex w-fit items-center gap-1 text-[0.9375rem] font-medium tracking-tight text-primary"
-        >
-          {template.demoHost}
-          <ArrowUpRight
-            className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden
-          />
-        </a>
-        <p className="mt-4 max-w-[38rem] text-[0.9375rem] leading-relaxed text-pretty text-gray-70">
+        <p className="mt-3 max-w-[38rem] text-[0.9375rem] leading-relaxed text-pretty text-gray-70">
           {template.summary}
         </p>
 
-        <ul aria-label="Stack" className="mt-5 flex flex-wrap gap-1.5">
-          {template.stack.map((item) => (
-            <li
-              key={item}
-              className="border px-2 py-1.5 text-xs leading-none font-medium tracking-tight text-gray-80"
-            >
-              {item}
-            </li>
-          ))}
-        </ul>
-
         <div className="mt-auto pt-6">
-          <div className="border-t pt-5">
-            <h3 className="text-sm leading-none font-medium tracking-tight">Deploy path</h3>
-            <p className="mt-2.5 max-w-[38rem] text-sm leading-relaxed text-pretty text-gray-60">
-              {template.deployPath}
-            </p>
+          <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-y-2.5 border-t pt-5 text-sm leading-snug tracking-tight">
+            <dt className="text-gray-60">Stack</dt>
+            <dd className="text-gray-90">{template.stack.join(', ')}</dd>
+            <dt className="text-gray-60">Database</dt>
+            <dd className="text-gray-90">{template.database}</dd>
+          </dl>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <LinkButton
+              href={template.demoUrl}
+              size="small"
+              aria-label={`Live demo of ${name}`}
+              className="px-3 sm:px-4"
+            >
+              Live demo
+            </LinkButton>
             <button
               type="button"
               onClick={onDeploy}
-              aria-label={`Show deploy steps for ${name}`}
-              className="mt-2 inline-flex h-8 items-center text-sm font-medium tracking-tight text-primary hover:underline hover:underline-offset-4"
+              aria-haspopup="dialog"
+              aria-label={`How to deploy ${name}`}
+              className={cn(buttonStyles({ variant: 'secondary', size: 'small' }), 'px-3 sm:px-4')}
             >
-              Show deploy steps
+              How to deploy
             </button>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <div className="flex gap-2">
-              <LinkButton
-                href={template.demoUrl}
-                size="small"
-                aria-label={`Open the ${name} live demo`}
-              >
-                Live demo
-              </LinkButton>
-              <LinkButton
-                href={template.forkUrl}
-                size="small"
-                variant="secondary"
-                aria-label={`Fork and deploy ${name}`}
-              >
-                Fork and deploy
-              </LinkButton>
-            </div>
             <a
               href={template.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={textLink}
-              aria-label={`${name} repository on GitHub`}
+              aria-label={`GitHub repository for ${name}`}
+              className="inline-flex h-10 items-center gap-1 text-sm leading-none font-medium tracking-tight text-gray-60 transition-colors duration-200 hover:text-foreground"
             >
               GitHub
+              <ArrowUpRight className="size-4" aria-hidden />
             </a>
-            {template.guideUrl ? (
-              <a
-                href={template.guideUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={textLink}
-                aria-label={`${name} deploy guide in the Unkey docs`}
-              >
-                Guide
-              </a>
-            ) : null}
           </div>
         </div>
       </div>

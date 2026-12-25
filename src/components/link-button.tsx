@@ -15,23 +15,25 @@ const sizes = {
   medium: 'h-11 px-5 text-sm',
 };
 
-interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  href: string;
+interface ButtonStyleOptions {
   variant?: keyof typeof variants;
   size?: keyof typeof sizes;
 }
 
-export function LinkButton({
-  variant = 'primary',
-  size = 'medium',
-  className,
-  ...props
-}: LinkButtonProps) {
+export function buttonStyles({ variant = 'primary', size = 'medium' }: ButtonStyleOptions = {}) {
+  return cn(base, variants[variant], sizes[size]);
+}
+
+interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement>, ButtonStyleOptions {
+  href: string;
+}
+
+export function LinkButton({ variant, size, className, ...props }: LinkButtonProps) {
   return (
     <a
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(base, variants[variant], sizes[size], className)}
+      className={cn(buttonStyles({ variant, size }), className)}
       {...props}
     />
   );
