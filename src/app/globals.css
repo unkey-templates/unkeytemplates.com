@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+
+/* Tokens mirror src/styles/globals.css in the unkey.com repository. */
+
+@font-face {
+  font-family: 'articulat-cf-fallback';
+  src: local('Arial');
+  size-adjust: 96.17%;
+  ascent-override: 109.91%;
+  descent-override: 24.29%;
+  line-gap-override: 0%;
+}
+
+@theme inline {
+  --color-background: #040406;
+  --color-foreground: #ffffff;
+  --color-yellow: #def135;
+
+  --color-gray-94: #eeeff1;
+  --color-gray-90: #e3e4e9;
+  --color-gray-80: #c7c9d1;
+  --color-gray-70: #abaebb;
+  --color-gray-60: #9194a1;
+  --color-gray-50: #777a88;
+  --color-gray-40: #60606c;
+  --color-gray-30: #464853;
+  --color-gray-20: #2e3038;
+  --color-gray-12: #1c1d22;
+  --color-gray-8: #121317;
+  --color-gray-5: #0b0c0e;
+
+  --color-primary: hsl(217 91% 60%);
+  --color-border: hsl(240 4% 16%);
+  --color-ring: hsl(215 90% 81%);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --spacing-content: 96rem;
+}
+
+@utility font-display {
+  font-family: articulat-cf, articulat-cf-fallback, sans-serif;
+  font-feature-settings: 'ss02' 1;
+}
+
+@utility container {
+  @apply mx-auto w-full max-w-[calc(var(--spacing-content)+5rem)] px-5 md:px-8 xl:px-10;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 5rem;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'ss01' 1;
+  }
+
+  ::selection {
+    @apply bg-yellow text-black;
+  }
+
+  :where(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  mark {
+    @apply inline-block bg-yellow px-[0.1em] pb-[0.14em] leading-none text-black;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+}
