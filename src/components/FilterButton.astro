@@ -1,0 +1,19 @@
+---
+interface Props {
+  filter: 'category' | 'runtime';
+  /** Empty for the button that clears the filter. */
+  value: string;
+}
+
+const { filter, value } = Astro.props;
+---
+
+<button
+  type="button"
+  data-filter={filter}
+  value={value}
+  aria-pressed={value === '' ? 'true' : 'false'}
+  class="-ml-px h-10 shrink-0 border px-3.5 text-sm leading-none font-medium tracking-tight transition-colors duration-200 not-aria-pressed:text-gray-60 not-aria-pressed:hover:text-foreground first:ml-0 focus-visible:z-10 aria-pressed:relative aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+>
+  {value || 'All'}
+</button>

@@ -1,0 +1,96 @@
+---
+import { DASHBOARD_URL, headerLinks, UNKEY_URL } from '@/data/site';
+
+import LinkButton from './LinkButton.astro';
+
+const bar = 'absolute left-0 block h-0.5 w-full bg-foreground transition-all duration-300';
+---
+
+<header class="sticky top-0 z-40 border-b bg-background">
+  <div class="container flex h-16 items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href={UNKEY_URL} class="shrink-0">
+        <img src="/logo-light.svg" alt="Unkey" width="83" height="28" decoding="async" />
+      </a>
+      <span class="h-4 w-px bg-gray-30" aria-hidden="true"></span>
+      <a href="/" class="text-sm leading-none font-medium tracking-tight">Templates</a>
+    </div>
+
+    <div class="hidden items-center gap-8 md:flex">
+      <nav aria-label="Primary navigation" class="flex gap-8">
+        {
+          headerLinks.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="py-2 text-sm leading-none font-medium tracking-tight text-gray-70 transition-colors hover:text-foreground"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+      <LinkButton href={DASHBOARD_URL} size="small">Dashboard</LinkButton>
+    </div>
+
+    <button
+      type="button"
+      id="menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+      class="group -mr-3 flex size-11 items-center justify-center md:hidden"
+    >
+      <span class="relative size-5">
+        <span
+          class={`${bar} top-1 group-aria-expanded:top-1/2 group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-45`}
+        ></span>
+        <span class={`${bar} top-1/2 -translate-y-1/2 group-aria-expanded:opacity-0`}></span>
+        <span
+          class={`${bar} bottom-1 group-aria-expanded:bottom-1/2 group-aria-expanded:translate-y-1/2 group-aria-expanded:-rotate-45`}
+        ></span>
+      </span>
+    </button>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    aria-label="Mobile navigation"
+    hidden
+    class="absolute inset-x-0 top-full border-y bg-background px-5 pt-2 pb-5 md:hidden"
+  >
+    {
+      headerLinks.map((link) => (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block border-b py-3.5 text-base font-medium tracking-tight"
+        >
+          {link.label}
+        </a>
+      ))
+    }
+    <LinkButton href={DASHBOARD_URL} class="mt-5 w-full">Dashboard</LinkButton>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!;
+  const menu = document.querySelector<HTMLElement>('#mobile-menu')!;
+
+  function setOpen(open: boolean) {
+    menu.hidden = !open;
+    toggle.ariaExpanded = String(open);
+    toggle.ariaLabel = open ? 'Close menu' : 'Open menu';
+  }
+
+  toggle.addEventListener('click', () => setOpen(toggle.ariaExpanded === 'false'));
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
+  });
+</script>

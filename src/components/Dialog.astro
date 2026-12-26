@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  class: string;
+}
+
+const { id, title, class: className } = Astro.props;
+---
+
+<dialog
+  id={id}
+  aria-labelledby={`${id}-title`}
+  class:list={[
+    'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-none overflow-hidden border border-gray-20 bg-background text-foreground backdrop:bg-black/80',
+    className,
+  ]}
+>
+  <div class="flex max-h-[calc(100dvh-2rem-2px)] flex-col">
+    <div class="flex items-center justify-between gap-4 border-b py-3 pr-3 pl-5 md:pl-8">
+      <h2 id={`${id}-title`} class="text-base leading-snug font-medium tracking-tight">{title}</h2>
+      <button
+        type="button"
+        data-close
+        aria-label="Close"
+        class="flex size-10 shrink-0 items-center justify-center text-gray-60 transition-colors hover:text-foreground"
+      >
+        <Icon name="x" class="size-5" />
+      </button>
+    </div>
+
+    <div data-scroller class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <slot />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 border-t px-5 py-4 md:px-8">
+      <slot name="actions" />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener('click', ({ target }) => {
+    if (!(target instanceof Element)) return;
+    const opener = target.closest<HTMLElement>('[data-opens]');
+    if (opener) {
+      const dialog = document.querySelector<HTMLDialogElement>(`#${opener.dataset.opens}`)!;
+      dialog.showModal();
+      dialog.querySelector('[data-scroller]')!.scrollTop = 0;
+      return;
+    }
+    // The panel fills the dialog, so a click on the dialog itself is a backdrop click.
+    if (target instanceof HTMLDialogElement || target.closest('[data-close]')) {
+      target.closest('dialog')!.close();
+    }
+  });
+</script>

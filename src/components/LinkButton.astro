@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import { buttonStyles, type ButtonStyleOptions } from '@/lib/button-styles';
+
+interface Props extends HTMLAttributes<'a'>, ButtonStyleOptions {
+  href: string;
+}
+
+const { variant, size, class: className, ...props } = Astro.props;
+---
+
+<a
+  target="_blank"
+  rel="noopener noreferrer"
+  class:list={[buttonStyles({ variant, size }), className]}
+  {...props}><slot /></a>
