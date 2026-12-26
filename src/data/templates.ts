@@ -53,7 +53,6 @@ export interface Template extends TemplateDefinition {
   apiDocsUrl?: string;
   repoUrl: string;
   forkUrl: string;
-  screenshotSrc: string;
 }
 
 const definitions: TemplateDefinition[] = [
@@ -214,6 +213,5 @@ export const templates: Template[] = definitions.map((definition) => {
     apiDocsUrl: definition.hasApiDocs ? `https://${demoHost}/docs` : undefined,
     repoUrl,
     forkUrl: `${repoUrl}/fork`,
-    screenshotSrc: `/screenshots/${definition.slug}.png`,
   };
 });

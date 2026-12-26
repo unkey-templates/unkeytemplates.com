@@ -1,0 +1,35 @@
+---
+import type { Template } from '@/data/templates';
+
+import Dialog from './Dialog.astro';
+import LinkButton from './LinkButton.astro';
+import Screenshot from './Screenshot.astro';
+
+interface Props {
+  template: Template;
+}
+
+const { template } = Astro.props;
+---
+
+<Dialog
+  id={`preview-${template.slug}`}
+  title={template.name}
+  class="md:w-[min(72rem,calc(100%-4rem))]"
+>
+  <div class="relative aspect-[16/10] w-full bg-gray-8">
+    <Screenshot template={template} sizes="(min-width: 1216px) 72rem, 100vw" fullSize />
+  </div>
+
+  <Fragment slot="actions">
+    <LinkButton href={template.demoUrl} size="small">Live demo</LinkButton>
+    <LinkButton href={template.repoUrl} size="small" variant="secondary">GitHub</LinkButton>
+    {
+      template.apiDocsUrl && (
+        <LinkButton href={template.apiDocsUrl} size="small" variant="secondary">
+          API docs
+        </LinkButton>
+      )
+    }
+  </Fragment>
+</Dialog>

@@ -1,0 +1,68 @@
+---
+import DeploySteps from '@/components/DeploySteps.astro';
+import Gallery from '@/components/Gallery.astro';
+import { SITE_NAME, SITE_URL } from '@/data/site';
+import { templates } from '@/data/templates';
+import Layout from '@/layouts/Layout.astro';
+import { structuredData } from '@/lib/structured-data';
+
+const frameworks = new Set(templates.map((template) => template.framework));
+const hasDockerfile = frameworks.delete('Dockerfile');
+const frameworkList = new Intl.ListFormat('en').format([
+  ...frameworks,
+  ...(hasDockerfile ? ['a custom Dockerfile'] : []),
+]);
+
+const title = 'Open Source App and API Templates | Unkey';
+const description = `Open source apps and APIs you can fork and run on Unkey. ${frameworkList}, each with a live demo.`;
+const image = `${SITE_URL}/og.png`;
+const imageAlt = 'Unkey Templates: fork a real app, run it on Unkey';
+const jsonLd = JSON.stringify(structuredData(title, description)).replaceAll('<', '\\u003c');
+---
+
+<Layout title={title}>
+  <Fragment slot="head">
+    <meta name="description" content={description} />
+    <meta name="application-name" content={SITE_NAME} />
+    <link rel="canonical" href={SITE_URL} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={SITE_URL} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@unkeydev" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </Fragment>
+
+  <main class="pt-14 md:pt-24">
+    <section
+      class="container flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8"
+    >
+      <h1 class="font-display text-[2rem] leading-[1.125] md:text-[2.5rem] lg:text-[3.5rem]">
+        Fork a Real App.<br />
+        Run It on <mark>Unkey.</mark>
+      </h1>
+      <p
+        class="max-w-[33rem] text-base leading-relaxed tracking-[-0.01em] text-gray-60 md:text-lg lg:max-w-[29rem]"
+      >
+        Start from a working open source app or API instead of an empty repo. Try the live demo,
+        read the code, then fork it, make it yours, and ship it on Unkey.
+      </p>
+    </section>
+
+    <Gallery />
+    <DeploySteps />
+  </main>
+</Layout>

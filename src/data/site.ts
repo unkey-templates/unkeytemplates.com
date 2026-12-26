@@ -1,8 +1,10 @@
 export const SITE_URL = 'https://unkeytemplates.com';
+export const SITE_NAME = 'Unkey Templates';
 export const UNKEY_URL = 'https://www.unkey.com';
 export const DOCS_URL = 'https://www.unkey.com/docs';
 export const GITHUB_URL = 'https://github.com/unkey-templates';
 export const DASHBOARD_URL = 'https://app.unkey.com';
+export const X_URL = 'https://x.com/unkeydev';
 
 export const headerLinks = [
   { label: 'Docs', href: DOCS_URL },
@@ -33,7 +35,7 @@ export const footerSections = [
     title: 'Connect',
     items: [
       { label: 'GitHub', href: GITHUB_URL },
-      { label: 'X (Twitter)', href: 'https://x.com/unkeydev' },
+      { label: 'X (Twitter)', href: X_URL },
       { label: 'Discord', href: 'https://unkey.com/discord' },
     ],
   },

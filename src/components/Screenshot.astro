@@ -1,0 +1,32 @@
+---
+import { Picture } from 'astro:assets';
+
+import type { Template } from '@/data/templates';
+import { screenshot } from '@/lib/screenshots';
+
+interface Props {
+  template: Template;
+  sizes: string;
+  /** Adds the full-size file to the widths a browser can pick. */
+  fullSize?: boolean;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high';
+}
+
+const { template, sizes, fullSize = false, loading = 'lazy', fetchpriority } = Astro.props;
+const src = screenshot(template.slug);
+const widths = [640, 828, 1080, 1440, 1920, ...(fullSize ? [src.width] : [])];
+---
+
+<Picture
+  src={src}
+  alt={template.screenshotAlt}
+  formats={['avif']}
+  fallbackFormat="webp"
+  widths={widths}
+  sizes={sizes}
+  loading={loading}
+  fetchpriority={fetchpriority}
+  decoding="async"
+  class="absolute inset-0 size-full object-cover object-top"
+/>

@@ -1,0 +1,57 @@
+---
+import { deploySteps } from '@/data/deploy-steps';
+import type { Template } from '@/data/templates';
+import { renderMarkdown } from '@/lib/markdown';
+
+import Dialog from './Dialog.astro';
+import LinkButton from './LinkButton.astro';
+
+interface Props {
+  template: Template;
+}
+
+const { template } = Astro.props;
+---
+
+<Dialog
+  id={`deploy-${template.slug}`}
+  title={`How to deploy ${template.name}`}
+  class="md:w-[38rem]"
+>
+  <ol class="px-5 md:px-8">
+    {
+      deploySteps(template).map((step, index) => (
+        <li class="grid grid-cols-[1.75rem_minmax(0,1fr)] border-b py-5 last:border-b-0">
+          <span class="font-display text-xl leading-none text-gray-50" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div>
+            <h3 class="text-base leading-tight font-medium tracking-tight">{step.title}</h3>
+            <div
+              class="mt-2 flex flex-col gap-3 text-[0.9375rem] leading-relaxed text-gray-60"
+              set:html={renderMarkdown(step.body)}
+            />
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <Fragment slot="actions">
+    <LinkButton href={template.forkUrl} size="small">Fork on GitHub</LinkButton>
+    <LinkButton
+      href={template.guideUrl ?? `${template.repoUrl}#readme`}
+      size="small"
+      variant="secondary"
+    >
+      {template.guideUrl ? 'Read the guide' : 'Read the README'}
+    </LinkButton>
+    {
+      template.apiDocsUrl && (
+        <LinkButton href={template.apiDocsUrl} size="small" variant="secondary">
+          API docs
+        </LinkButton>
+      )
+    }
+  </Fragment>
+</Dialog>
